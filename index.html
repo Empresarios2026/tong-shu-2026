@@ -1495,23 +1495,36 @@ function prepararMeses2027(){
 }
 
 // ── Persistencia local de la persona adicional ──
-const LS_P3='tongshu_persona_extra';
-function cargarPersonaExtra(){
+// Varias personas adicionales. Migra la persona única de versiones anteriores.
+const LS_P3='tongshu_persona_extra', LS_PL='tongshu_personas_extra';
+let editandoId=null;
+function leerListaPersonas(){
+  let lista=[];
+  try{ lista=JSON.parse(localStorage.getItem(LS_PL)||'[]'); }catch(e){ lista=[]; }
   try{
-    const raw=localStorage.getItem(LS_P3); if(!raw) return;
-    const d=JSON.parse(raw);
-    const p=construirPerfil(d);
-    PERFILES[p.id]=p;
-  }catch(e){ console.warn('Persona adicional no pudo cargarse:',e); }
+    const viejo=localStorage.getItem(LS_P3);
+    if(viejo){ const d=JSON.parse(viejo); if(!lista.some(x=>x.id===d.id)) lista.push(d);
+      localStorage.setItem(LS_PL,JSON.stringify(lista)); localStorage.removeItem(LS_P3); }
+  }catch(e){}
+  return lista;
 }
-function personaExtraActual(){ return Object.values(PERFILES).find(p=>p.custom); }
+function guardarListaPersonas(){
+  const lista=Object.values(PERFILES).filter(p=>p.custom).map(p=>p.datos);
+  try{ localStorage.setItem(LS_PL,JSON.stringify(lista)); }catch(e){ console.warn('localStorage no disponible'); }
+}
+function cargarPersonaExtra(){
+  leerListaPersonas().forEach(d=>{
+    try{ const p=construirPerfil(d); p.datos={...d,id:p.id}; PERFILES[p.id]=p; }
+    catch(e){ console.warn('Persona adicional no pudo cargarse:',e); }
+  });
+}
+function personaExtraActual(){ const p=PERFILES[state.persona]; return (p&&p.custom)?p:null; }
 
 // ── Modal ──
 function leerFormPersona(){
   const v=id=>document.getElementById(id).value;
-  const ex=personaExtraActual();
   return {
-    id:ex?ex.id:undefined,
+    id:editandoId||undefined,
     nombre:v('pp-nombre').trim(), genero:v('pp-genero'), fecha:v('pp-fecha'), hora:v('pp-hora'),
     lugar:v('pp-lugar').trim(), lon:parseFloat(v('pp-lon')), huso:parseFloat(v('pp-huso')),
     fuerza:v('pp-fuerza'), gua:v('pp-gua')
@@ -1538,7 +1551,8 @@ function actualizarPreviewPersona(){
   }catch(e){ box.textContent='No se pudo calcular: '+e.message; }
 }
 function abrirModalPersona(editar){
-  const ex=personaExtraActual();
+  const ex=editar?personaExtraActual():null;
+  editandoId=ex?ex.id:null;
   const set=(id,val)=>{ document.getElementById(id).value=val; };
   const d=(editar&&ex)?ex.datos:{nombre:'',genero:'F',fecha:'',hora:'',lugar:'',lon:-71.5,huso:-5,fuerza:'auto',gua:''};
   set('pp-nombre',d.nombre); set('pp-genero',d.genero); set('pp-fecha',d.fecha); set('pp-hora',d.hora);
@@ -1555,9 +1569,10 @@ function guardarPersona(){
   if(msg){ err.textContent=msg; return; }
   let p;
   try{ p=construirPerfil(d); }catch(e){ err.textContent='No se pudo calcular: '+e.message; return; }
-  try{ localStorage.setItem(LS_P3,JSON.stringify({...d,id:p.id})); }catch(e){ console.warn('localStorage no disponible'); }
   p.datos={...d,id:p.id};
   PERFILES[p.id]=p;
+  guardarListaPersonas();
+  editandoId=null;
   cerrarModalPersona();
   cambiarPersona(p.id);
 }
@@ -1565,8 +1580,8 @@ async function eliminarPersona(){
   const p=personaExtraActual(); if(!p) return;
   if(!confirm(`¿Eliminar a ${p.nombre}? También se borrarán sus notas del diario.`)) return;
   try{ if(db) await db.from('tong_shu_diario').delete().eq('persona',p.id); }catch(e){ console.warn('No se pudo borrar el diario:',e); }
-  try{ localStorage.removeItem(LS_P3); }catch(e){}
   delete PERFILES[p.id];
+  guardarListaPersonas();
   cambiarPersona('zulema');
 }
 
@@ -2069,7 +2084,7 @@ function renderSelector(){
         border:1px solid ${k===state.persona?'var(--gold)':'rgba(200,169,110,.2)'};
         color:${k===state.persona?'var(--gold)':'var(--txt-m)'}">
       ${PERFILES[k].nombre}
-    </button>`).join('') + (personaExtraActual()?'':`
+    </button>`).join('') + (`
     <button onclick="abrirModalPersona()"
       style="padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:sans-serif;
         background:transparent;border:1px dashed rgba(200,169,110,.5);color:var(--gold-l)">＋ Persona</button>`);
