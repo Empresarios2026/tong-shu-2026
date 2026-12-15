@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<title>Tong Shu 2026 · Zulema</title>
+<title>Tong Shu 2026–2028 · Zulema</title>
 <style>
   :root {
     --bg:       #FAF6EF;
@@ -218,7 +218,7 @@
 <div id="login-screen" style="position:fixed;inset:0;background:linear-gradient(135deg,#3D2314,#6B3F1E);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px">
   <div style="background:#FFFDF9;border-radius:16px;padding:32px 24px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">
     <div style="font-size:32px;margin-bottom:8px">🗓</div>
-    <div style="font-size:22px;font-weight:800;color:#2C1810;font-family:Georgia,serif;margin-bottom:4px">Tong Shu 2026</div>
+    <div style="font-size:22px;font-weight:800;color:#2C1810;font-family:Georgia,serif;margin-bottom:4px">Tong Shu 2026–2028</div>
     <div style="font-size:12px;color:#B09070;font-family:sans-serif;margin-bottom:24px;letter-spacing:1px">ACCESO PERSONAL</div>
     <input id="pwd-input" type="password" placeholder="Contraseña"
       style="width:100%;padding:14px 16px;border-radius:10px;border:2px solid #E8D5B0;font-size:15px;font-family:sans-serif;color:#2C1810;background:#FAF6EF;outline:none;text-align:center;box-sizing:border-box;margin-bottom:8px"
@@ -280,7 +280,7 @@
 </div>
 
 <div class="hdr">
-  <div class="hdr-sub">TONG SHU PERSONAL · 2026</div>
+  <div class="hdr-sub">TONG SHU PERSONAL · AÑO <span id="hdr-anio">CABALLO 2026</span></div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
     <div id="hdr-persona-name" class="hdr-name">Zulema</div>
     <div id="persona-selector" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"></div>
@@ -311,6 +311,7 @@
 
 <div class="content" id="content">
   <!-- SELECTOR MES -->
+  <div id="anio-sel" style="display:flex;gap:6px;margin-bottom:8px"></div>
   <div class="mes-scroll" id="mes-scroll"></div>
 
   <!-- INFO MES -->
@@ -364,12 +365,12 @@
 
   <!-- MAPA ANUAL -->
   <div class="card">
-    <div class="card-title">📊 Panorama 2026</div>
+    <div class="card-title">📊 Panorama <span id="panorama-anio">2026</span></div>
     <div class="mapa-grid" id="mapa-grid"></div>
   </div>
 
   <div class="footer">
-    8 Capas ZERI · Verificado Joey Yap Pro + Leyda 2026 + Master Paola<br>
+    8 Capas ZERI · 2026 verificado Joey Yap Pro + Leyda + Master Paola · 2027–2028 calculados con el mismo motor<br>
     Diario guardado en Supabase · Datos persistentes entre sesiones
   </div>
 </div>
@@ -381,10 +382,10 @@
 function imprimirMes(){
   const p=getP();
   const md=MESES.find(m=>m.m===state.mes);
-  const pmd=p.MESES_DATA[state.mes]||{};
+  const pmd=mesDataP(p,state.mes);
   const celdas=getCeldas();
   const dias=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-  const firstDow=new Date(2026,state.mes-1,1).getDay();
+  const firstDow=new Date(yMes(),state.mes-1,1).getDay();
 
   // Construir tabla del mes
   let celdasHTML='';
@@ -420,7 +421,7 @@ function imprimirMes(){
     <div style="font-family:Georgia,serif;max-width:800px;margin:0 auto;color:#2C1810">
       <!-- Encabezado -->
       <div style="background:linear-gradient(135deg,#3D2314,#6B3F1E);color:#C8A96E;padding:14px 18px;border-radius:8px;margin-bottom:14px">
-        <div style="font-size:10px;letter-spacing:2px;opacity:.7;font-family:sans-serif">TONG SHU PERSONAL 2026</div>
+        <div style="font-size:10px;letter-spacing:2px;opacity:.7;font-family:sans-serif">TONG SHU PERSONAL · AÑO ${ANIO_LB[state.anio]}</div>
         <div style="font-size:22px;font-weight:800">${p.nombre}</div>
         <div style="font-size:11px;opacity:.8;font-family:sans-serif">${p.dayMaster} · Gua ${p.gua} · ${p.luckyPillar}</div>
         <div style="font-size:12px;margin-top:6px;font-family:sans-serif">
@@ -432,7 +433,7 @@ function imprimirMes(){
 
       <!-- Nombre del mes -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:22px;font-weight:800">${md.n} 2026 <span style="font-size:14px;color:#888;font-weight:400">${md.calMes}</span></div>
+        <div style="font-size:22px;font-weight:800">${md.n} ${md.y} <span style="font-size:14px;color:#888;font-weight:400">${md.calMes}</span></div>
         <div style="font-size:11px;color:#888;font-family:sans-serif;max-width:50%;text-align:right">${pmd.nota||''}</div>
       </div>
 
@@ -499,7 +500,7 @@ function imprimirMes(){
       </div>
 
       <div style="margin-top:10px;font-size:9px;color:#BBB;text-align:center;font-family:sans-serif">
-        Tong Shu Personal 2026 · ${p.nombre} · Generado desde sistema EI · Uso personal
+        Tong Shu Personal · Año ${ANIO_LB[state.anio]} · ${p.nombre} · Generado desde sistema EI · Uso personal
       </div>
     </div>`;
 
@@ -859,21 +860,72 @@ const ACT = {
 };
 
 const SOL_M = [
-  [new Date(2026,4,5),5],[new Date(2026,5,6),6],[new Date(2026,6,7),7],
+  [new Date(2026,4,5),5],[new Date(2026,5,5),6],[new Date(2026,6,7),7],
   [new Date(2026,7,7),8],[new Date(2026,8,7),9],[new Date(2026,9,8),10],
-  [new Date(2026,10,7),11],[new Date(2026,11,7),0]
+  [new Date(2026,10,7),11],[new Date(2026,11,7),0],
+  // 2027 — 节 en hora de Arequipa; si cae después del mediodía, el mes cambia al día siguiente
+  [new Date(2027,0,5),1],[new Date(2027,1,4),2],[new Date(2027,2,6),3],
+  [new Date(2027,3,5),4],[new Date(2027,4,6),5],[new Date(2027,5,6),6],
+  [new Date(2027,6,7),7],[new Date(2027,7,8),8],[new Date(2027,8,8),9],
+  [new Date(2027,9,8),10],[new Date(2027,10,7),11],[new Date(2027,11,7),0],
+  [new Date(2028,0,6),1],
+  // 2028 — calculado (Meeus, ±15 min); regla del mediodía en Arequipa
+  [new Date(2028,1,4),2],[new Date(2028,2,5),3],[new Date(2028,3,4),4],
+  [new Date(2028,4,5),5],[new Date(2028,5,5),6],[new Date(2028,6,6),7],
+  [new Date(2028,7,7),8],[new Date(2028,8,7),9],[new Date(2028,9,8),10],
+  [new Date(2028,10,7),11],[new Date(2028,11,6),0],[new Date(2029,0,5),1],
+  [new Date(2029,1,3),2]
 ];
+// 立春 — inicio del año Ba Zi (2027: 3 feb 20:46 hora Arequipa → cuenta desde el 4 feb)
+const LICHUN=[[new Date(2026,1,4),6],[new Date(2027,1,4),7],[new Date(2028,1,4),8],[new Date(2029,1,3),9]];
+function getYearBranch(y,m,d){ const dt=new Date(y,m-1,d); let yb=5; for(const[date,b]of LICHUN){ if(dt>=date) yb=b; } return yb; }
+function getSuiPo(y,m,d){ return (getYearBranch(y,m,d)+6)%12; }
 
-const MESES = [
-  {m:5, n:'Mayo',       d:31,calMes:'癸巳 Agua-Serpiente', stemIdx:9,  color:'#8B6914',alerta:null},
-  {m:6, n:'Junio',      d:30,calMes:'甲午 Madera-Caballo', stemIdx:0,  color:'#C04040',alerta:null},
-  {m:7, n:'Julio',      d:31,calMes:'乙未 Madera-Cabra',   stemIdx:1,  color:'#1565C0',alerta:null},
-  {m:8, n:'Agosto',     d:31,calMes:'丙申 Fuego-Mono',     stemIdx:2,  color:'#8B6914',alerta:null},
-  {m:9, n:'Septiembre', d:30,calMes:'丁酉 Fuego-Gallo',    stemIdx:3,  color:'#4A6A15',alerta:null},
-  {m:10,n:'Octubre',    d:31,calMes:'戊戌 Tierra-Perro',   stemIdx:4,  color:'#8B6914',alerta:null},
-  {m:11,n:'Noviembre',  d:30,calMes:'己亥 Tierra-Cerdo',   stemIdx:5,  color:'#4A6A15',alerta:null},
-  {m:12,n:'Diciembre',  d:31,calMes:'庚子 Metal-Rata',     stemIdx:6,  color:'#C88020',alerta:null},
+const MESES_2026 = [
+  {y:2026,m:5, n:'Mayo',       d:31,calMes:'癸巳 Agua-Serpiente', stemIdx:9,  color:'#8B6914',alerta:null},
+  {y:2026,m:6, n:'Junio',      d:30,calMes:'甲午 Madera-Caballo', stemIdx:0,  color:'#C04040',alerta:null},
+  {y:2026,m:7, n:'Julio',      d:31,calMes:'乙未 Madera-Cabra',   stemIdx:1,  color:'#1565C0',alerta:null},
+  {y:2026,m:8, n:'Agosto',     d:31,calMes:'丙申 Fuego-Mono',     stemIdx:2,  color:'#8B6914',alerta:null},
+  {y:2026,m:9, n:'Septiembre', d:30,calMes:'丁酉 Fuego-Gallo',    stemIdx:3,  color:'#4A6A15',alerta:null},
+  {y:2026,m:10,n:'Octubre',    d:31,calMes:'戊戌 Tierra-Perro',   stemIdx:4,  color:'#8B6914',alerta:null},
+  {y:2026,m:11,n:'Noviembre',  d:30,calMes:'己亥 Tierra-Cerdo',   stemIdx:5,  color:'#4A6A15',alerta:null},
+  {y:2026,m:12,n:'Diciembre',  d:31,calMes:'庚子 Metal-Rata',     stemIdx:6,  color:'#C88020',alerta:null},
+  {y:2027,m:1, n:'Enero',      d:31,calMes:'辛丑 Metal-Buey',     stemIdx:7,  color:'#7A6A5A',alerta:'Último mes del Caballo'},
 ];
+const MESES_2027 = [
+  {y:2027,m:2, n:'Febrero',    d:28,calMes:'壬寅 Agua-Tigre',     stemIdx:8,  color:'#1565C0',alerta:'Inicia la Cabra el 4 feb'},
+  {y:2027,m:3, n:'Marzo',      d:31,calMes:'癸卯 Agua-Conejo',    stemIdx:9,  color:'#1565C0',alerta:null},
+  {y:2027,m:4, n:'Abril',      d:30,calMes:'甲辰 Madera-Dragón',  stemIdx:0,  color:'#4A6A15',alerta:null},
+  {y:2027,m:5, n:'Mayo',       d:31,calMes:'乙巳 Madera-Serpiente',stemIdx:1, color:'#4A6A15',alerta:null},
+  {y:2027,m:6, n:'Junio',      d:30,calMes:'丙午 Fuego-Caballo',  stemIdx:2,  color:'#C04040',alerta:null},
+  {y:2027,m:7, n:'Julio',      d:31,calMes:'丁未 Fuego-Cabra',    stemIdx:3,  color:'#C04040',alerta:null},
+  {y:2027,m:8, n:'Agosto',     d:31,calMes:'戊申 Tierra-Mono',    stemIdx:4,  color:'#8B6914',alerta:null},
+  {y:2027,m:9, n:'Septiembre', d:30,calMes:'己酉 Tierra-Gallo',   stemIdx:5,  color:'#8B6914',alerta:null},
+  {y:2027,m:10,n:'Octubre',    d:31,calMes:'庚戌 Metal-Perro',    stemIdx:6,  color:'#7A6A5A',alerta:null},
+  {y:2027,m:11,n:'Noviembre',  d:30,calMes:'辛亥 Metal-Cerdo',    stemIdx:7,  color:'#7A6A5A',alerta:null},
+  {y:2027,m:12,n:'Diciembre',  d:31,calMes:'壬子 Agua-Rata',      stemIdx:8,  color:'#1565C0',alerta:null},
+  {y:2028,m:1, n:'Enero',      d:31,calMes:'癸丑 Agua-Buey',      stemIdx:9,  color:'#1565C0',alerta:'Último mes de la Cabra'},
+];
+const MESES_2028 = [
+  {y:2028,m:2, n:'Febrero',    d:29,calMes:'甲寅 Madera-Tigre',   stemIdx:0, color:'#4A6A15',alerta:'Inicia el Mono el 4 feb'},
+  {y:2028,m:3, n:'Marzo',      d:31,calMes:'乙卯 Madera-Conejo',  stemIdx:1, color:'#4A6A15',alerta:null},
+  {y:2028,m:4, n:'Abril',      d:30,calMes:'丙辰 Fuego-Dragón',   stemIdx:2, color:'#C04040',alerta:null},
+  {y:2028,m:5, n:'Mayo',       d:31,calMes:'丁巳 Fuego-Serpiente',stemIdx:3, color:'#C04040',alerta:null},
+  {y:2028,m:6, n:'Junio',      d:30,calMes:'戊午 Tierra-Caballo', stemIdx:4, color:'#8B6914',alerta:null},
+  {y:2028,m:7, n:'Julio',      d:31,calMes:'己未 Tierra-Cabra',   stemIdx:5, color:'#8B6914',alerta:null},
+  {y:2028,m:8, n:'Agosto',     d:31,calMes:'庚申 Metal-Mono',     stemIdx:6, color:'#7A6A5A',alerta:null},
+  {y:2028,m:9, n:'Septiembre', d:30,calMes:'辛酉 Metal-Gallo',    stemIdx:7, color:'#7A6A5A',alerta:null},
+  {y:2028,m:10,n:'Octubre',    d:31,calMes:'壬戌 Agua-Perro',     stemIdx:8, color:'#1565C0',alerta:null},
+  {y:2028,m:11,n:'Noviembre',  d:30,calMes:'癸亥 Agua-Cerdo',     stemIdx:9, color:'#1565C0',alerta:null},
+  {y:2028,m:12,n:'Diciembre',  d:31,calMes:'甲子 Madera-Rata',    stemIdx:0, color:'#4A6A15',alerta:null},
+  {y:2029,m:1, n:'Enero',      d:31,calMes:'乙丑 Madera-Buey',    stemIdx:1, color:'#4A6A15',alerta:'Último mes del Mono'},
+];
+const MESES_POR_ANIO={2026:MESES_2026,2027:MESES_2027,2028:MESES_2028};
+let MESES=MESES_2026;
+function yMes(m){ const x=MESES.find(q=>q.m===(m===undefined?state.mes:m)); return x?x.y:state.anio; }
+const ANIO_LB={2026:'Caballo 2026',2027:'Cabra 2027',2028:'Mono 2028'};
+const ANIO_IC={2026:'🐎',2027:'🐐',2028:'🐒'};
+function mesDataP(p,m){ return ((state.anio===2028?p.MESES_DATA28:state.anio===2027?p.MESES_DATA27:p.MESES_DATA)||{})[m]||{}; }
 
 const FILTROS_DATA = [
   {id:'all',      lb:'Todos'},
@@ -899,7 +951,7 @@ const RS = {
 // ESTADO GLOBAL
 // ══════════════════════════════════════════════════════════════════
 let state = {
-  mes: 5, dia: null, filtro: 'all', persona: 'zulema',
+  anio: 2026, mes: 5, dia: null, filtro: 'all', persona: 'zulema',
   entradas: {},
   diarioState: { nota:'', estrellas:0, cat:'General', coincide:null, guardado:false }
 };
@@ -1128,7 +1180,7 @@ function analyzeDay(y,m,d){
   const isYel=IS_YELLOW[oi], isN=!!p.IS_NOBLEMAN[db_], isW=!!p.IS_WEALTH[si];
   const isLP=!!p.IS_LP[db_], isPB=!!p.IS_PB[db_], isCW=!!p.IS_CW[db_];
   const isWCL=!!p.IS_WCL[db_], isYM=!!p.IS_YIMA[db_];
-  const isYB=db_===0, isMB=oi===6;
+  const isYB=db_===getSuiPo(y,m,d), isMB=oi===6;
   const flags=[]; if(isYB)flags.push('岁破'); if(isMB)flags.push('月破');
   let rating;
   if(pq==='evit'||isYB||isMB){rating='evit';}
@@ -1150,7 +1202,7 @@ function analyzeDay(y,m,d){
     rating:ratingFinal,ratingBase:rating,flags,isYB,isMB,catalysts};
 }
 
-function fmtFecha(m,d){ return `2026-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function fmtFecha(m,d){ return `${yMes(m)}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
 
 // ══════════════════════════════════════════════════════════════════
 // HORA SOLAR VERDADERA — Arequipa (71.5°O vs meridiano 75°O = +14 min)
@@ -1306,11 +1358,12 @@ function puntuarRama(b,ctx){
   return {s,r};
 }
 
-function analizarMesPersona(m,ctx){
-  const mes=MESES.find(x=>x.m===m);
+function analizarMesPersona(m,ctx,lista){
+  const mes=(lista||MESES_2026).find(x=>x.m===m);
   const st=mes.stemIdx, br=(m===12)?0:m;
   const sf=ctx.FAV.has(st)?1:ctx.DES.has(st)?-1:0;
   const rr=puntuarRama(br,ctx);
+  if(ctx.lpBr!==undefined&&ctx.lpBr===br){ rr.s+=1; rr.r.push('Activa tu Pilar de Suerte'); }
   const total=sf+rr.s;
   const alerta=total>=4?'✅ EXCELENTE':total>=2?'✅ BUENO':total>=-1?'MIXTO':total>=-3?'⚠️ DIFÍCIL':'⚠️ EXIGENTE';
   const color=total>=2?'#4A6A15':total>=-1?'#8B6914':'#C04040';
@@ -1380,7 +1433,10 @@ function construirPerfil(d){
     else { t=cfg.persp; god=mp?'Recurso Indirecto':'Recurso Directo'; }
     TEMA_DIA[s]={icon:t.icon,nombre:t.nombre,color:t.color,desc:`${STEMS_ES[s]} activa tu ${god}. ${t.tail}`};
   }
-  const MESES_DATA={}; for(let m=5;m<=12;m++) MESES_DATA[m]=analizarMesPersona(m,ctx);
+  if(lp.br!==null) ctx.lpBr=lp.br;
+  const MESES_DATA={}; for(const x of MESES_2026) MESES_DATA[x.m]=analizarMesPersona(x.m,ctx,MESES_2026);
+  const MESES_DATA27={}; for(const x of MESES_2027) MESES_DATA27[x.m]=analizarMesPersona(x.m,ctx,MESES_2027);
+  const MESES_DATA28={}; for(const x of MESES_2028) MESES_DATA28[x.m]=analizarMesPersona(x.m,ctx,MESES_2028);
 
   const id=d.id||('p3_'+Date.now().toString(36));
   const corr=Math.round(c.corrMin);
@@ -1415,8 +1471,27 @@ function construirPerfil(d){
     IS_YIMA:{[YIMA_BY_ELEM[grupo.elemento]]:true},
     HORAS, FILTROS_DIR,
     FAV_ELEM:FAV, DESFAV_ELEM:DES, FAV_TRIO:FAV, DESFAV_TRIO:DES,
-    MESES_DATA, MESES_NOTA:{}, TEMA_DIA, perfil8M,
+    MESES_DATA, MESES_DATA27, MESES_DATA28, MESES_NOTA:{}, TEMA_DIA, perfil8M,
   };
+}
+
+// ── Meses 2027 para los perfiles fijos (mismo motor que la persona adicional) ──
+function ctxDesdePerfil(p){
+  const P=p.PILARES;
+  const carta={hour:[null,P[0].rama],day:[null,P[1].rama],month:[null,P[2].rama],year:[null,P[3].rama]};
+  const favEl=[...new Set([...p.FAV_ELEM].map(stemEl))];
+  const desEl=[0,1,2,3,4].filter(e=>!favEl.includes(e));
+  const ctx={carta,favEl,desEl,FAV:p.FAV_ELEM,DES:p.DESFAV_ELEM,nobles:Object.keys(p.IS_NOBLEMAN).map(Number)};
+  const lp=Object.keys(p.IS_LP||{}).map(Number); if(lp.length) ctx.lpBr=lp[0];
+  return ctx;
+}
+function prepararMeses2027(){
+  Object.values(PERFILES).forEach(p=>{
+    const ctx=ctxDesdePerfil(p);
+    if(!p.MESES_DATA[1]) p.MESES_DATA[1]=analizarMesPersona(1,ctx,MESES_2026);
+    if(!p.MESES_DATA27){ const out={}; for(const x of MESES_2027) out[x.m]=analizarMesPersona(x.m,ctx,MESES_2027); p.MESES_DATA27=out; }
+    if(!p.MESES_DATA28){ const out={}; for(const x of MESES_2028) out[x.m]=analizarMesPersona(x.m,ctx,MESES_2028); p.MESES_DATA28=out; }
+  });
 }
 
 // ── Persistencia local de la persona adicional ──
@@ -1552,17 +1627,36 @@ function descargarCSV(){
   const csv=[header,...rows].join('\n');
   const a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
-  a.download=getP().csvNombre;
+  a.download=getP().csvNombre.replace('2026',ANIO_LB[state.anio].replace(' ','_'));
   a.click();
 }
 
 // ══════════════════════════════════════════════════════════════════
 // RENDER
 // ══════════════════════════════════════════════════════════════════
+function renderAnioSel(){
+  const el=document.getElementById('anio-sel'); if(!el) return;
+  el.innerHTML=[2026,2027,2028].map(a=>{
+    const sel=state.anio===a;
+    return `<button onclick="selAnio(${a})" style="padding:6px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:800;font-family:sans-serif;
+      border:1px solid ${sel?'var(--gold-d)':'var(--gold-l)'};background:${sel?'var(--gold-d)':'transparent'};color:${sel?'#fff':'var(--txt-s)'}">${ANIO_IC[a]} ${ANIO_LB[a]}</button>`;
+  }).join('');
+  const h=document.getElementById('hdr-anio'); if(h) h.textContent=ANIO_LB[state.anio].toUpperCase();
+  const pa=document.getElementById('panorama-anio'); if(pa) pa.textContent=ANIO_LB[state.anio]+' · '+MESES[0].n.slice(0,3)+' '+MESES[0].y+' – '+MESES[MESES.length-1].n.slice(0,3)+' '+MESES[MESES.length-1].y;
+}
+function selAnio(a){
+  if(!MESES_POR_ANIO[a]) return;
+  state.anio=a; MESES=MESES_POR_ANIO[a];
+  if(!MESES.some(m=>m.m===state.mes)) state.mes=MESES[0].m;
+  state.dia=null;
+  state.diarioState={nota:'',estrellas:0,cat:'General',coincide:null,guardado:false};
+  renderAll();
+}
+
 function renderMesScroll(){
   const el=document.getElementById('mes-scroll');
   el.innerHTML=MESES.map(m=>{
-    const md=getP().MESES_DATA[m.m]||{};
+    const md=mesDataP(getP(),m.m);
     const color=md.color||m.color;
     const sel=state.mes===m.m;
     return `<button class="mes-btn${sel?' active':''}"
@@ -1573,7 +1667,7 @@ function renderMesScroll(){
 
 function renderMesInfo(){
   const md=MESES.find(m=>m.m===state.mes);
-  const pmd=getP().MESES_DATA[state.mes]||{};
+  const pmd=mesDataP(getP(),state.mes);
   const alerta=pmd.alerta||null;
   const color=pmd.color||md.color;
   const nota=pmd.nota||'';
@@ -1584,7 +1678,7 @@ function renderMesInfo(){
   document.getElementById('mes-info').innerHTML=`
     <div class="mes-head">
       <div>
-        <span class="mes-nombre">${md.n} 2026</span>
+        <span class="mes-nombre">${md.n} ${md.y}</span>
         <span class="mes-sub" style="font-size:11px;color:var(--txt-m);margin-left:6px">${md.calMes}</span>
       </div>
       ${alerta?`<div class="mes-badge" style="background:${color}">${alerta}</div>`:''}
@@ -1617,9 +1711,9 @@ function renderFiltros(){
 
 function getCeldas(){
   const md=MESES.find(m=>m.m===state.mes);
-  const firstDow=new Date(2026,state.mes-1,1).getDay();
+  const firstDow=new Date(yMes(),state.mes-1,1).getDay();
   const celdas=Array(firstDow).fill(null);
-  for(let d=1;d<=md.d;d++) celdas.push({d,...analyzeDay(2026,state.mes,d)});
+  for(let d=1;d<=md.d;d++) celdas.push({d,...analyzeDay(yMes(),state.mes,d)});
   return celdas;
 }
 
@@ -1662,7 +1756,7 @@ function renderCalendario(){
 function renderDetalle(){
   const cont=document.getElementById('det-container');
   if(!state.dia){ cont.innerHTML=''; return; }
-  const d=analyzeDay(2026,state.mes,state.dia);
+  const d=analyzeDay(yMes(),state.mes,state.dia);
   const md=MESES.find(m=>m.m===state.mes);
   const rs=RS[d.rating];
   const fecha=fmtFecha(state.mes,state.dia);
@@ -1954,7 +2048,7 @@ function renderHistorial(){
 function renderMapa(){
   document.getElementById('mapa-grid').innerHTML=MESES.map(m=>{
     let opt=0,wd=0;
-    for(let d=1;d<=m.d;d++){const a=analyzeDay(2026,m.m,d);if(['triple','exce'].includes(a.rating))opt++;if(a.isW&&a.rating!=='evit')wd++;}
+    for(let d=1;d<=m.d;d++){const a=analyzeDay(m.y,m.m,d);if(['triple','exce'].includes(a.rating))opt++;if(a.isW&&a.rating!=='evit')wd++;}
     const active=state.mes===m.m;
     return `<div class="mapa-item" style="border-color:${active?m.color:''};background:${active?m.color+'15':'var(--cream)'}" onclick="selMes(${m.m})">
       <div class="mapa-mes" style="color:${m.color}">${m.n}</div>
@@ -2039,6 +2133,7 @@ function renderPerfil(){
 }
 
 function renderAll(){
+  renderAnioSel();
   renderSelector();
   renderPerfil();
   renderMesScroll();
@@ -2119,7 +2214,7 @@ function setCoincide(v){
 async function guardarDiario(){
   if(!state.dia) return;
   const fecha=fmtFecha(state.mes,state.dia);
-  const da=analyzeDay(2026,state.mes,state.dia);
+  const da=analyzeDay(yMes(),state.mes,state.dia);
   const ds=state.diarioState;
   // Leer nota del textarea directamente
   const notaTxt=document.getElementById('nota-txt');
@@ -2185,11 +2280,11 @@ function toggleHistorial(){
 // ══════════════════════════════════════════════════════════════════
 async function init(){
   cargarPersonaExtra();
-  const hoy=new Date();
-  if(hoy.getFullYear()===2026){
-    const m=hoy.getMonth()+1;
-    if(m>=5&&m<=12) state.mes=m;
-  }
+  prepararMeses2027();
+  const hoy=new Date(), ya=hoy.getFullYear(), hm=hoy.getMonth()+1;
+  let hit=false;
+  for(const [k,lista] of Object.entries(MESES_POR_ANIO)){ if(lista.some(x=>x.y===ya&&x.m===hm)){ state.anio=+k; MESES=lista; state.mes=hm; hit=true; } }
+  if(!hit&&ya>=2029){ state.anio=2028; MESES=MESES_2028; state.mes=1; }
   renderAll();
   await cargarEntradas();
   // Si hay un día seleccionado, actualizar el estado del diario con los datos cargados
