@@ -682,7 +682,7 @@ const PERFILES = {
       {id:'firma',    lb:'✍️ Firmas',    oi:[8,4],   icon:'↗',dir:'Noreste (生气 +4)',  tip:'Oriéntate hacia NE al firmar'},
       {id:'lanzar',   lb:'🚀 Lanzar',    oi:[10,8],  icon:'↗',dir:'Noreste (生气 +4)',  tip:'NE — máxima energía para lanzamientos'},
       {id:'captacion',lb:'💰 Captación', oi:[10,9,8],icon:'↗',dir:'Noreste (生气 +4)',  tip:'Capta facing NE — Sheng Qi'},
-      {id:'campanas', lb:'📣 Campañas',  oi:[10,2,8],icon:'→',dir:'Este (QM Riqueza)',  tip:'Este = sector QM de Riqueza'},
+      {id:'campanas', lb:'📣 Campañas',  oi:[10,2,8],icon:'↖',dir:'Noroeste (延年 +2)', tip:'Yan Nian — relaciones y alcance de la campaña'},
       {id:'cobros',   lb:'💵 Cobros',    oi:[9,2,8], icon:'←',dir:'Oeste (天医 +3)',    tip:'Tian Yi activa flujo de cobros'},
     ],
     // Elementos favorables para 壬 DM fuerte en Agua
@@ -1720,7 +1720,7 @@ function renderFiltros(){
   const dbEl=document.getElementById('dir-box');
   if(state.filtro!=='all'){
     dbEl.style.display='flex';
-    dbEl.innerHTML=`<div class="dir-icon">${fd.icon}</div><div><span class="dir-label">${fd.dir}</span><span class="dir-tip">${fd.tip}</span></div>`;
+    dbEl.innerHTML=`<div class="dir-icon">${fd.icon}</div><div><span class="dir-label">Mirar hacia ${fd.dir}</span><span class="dir-tip">${fd.tip} · 8 Mansiones (tu Gua): siéntate o trabaja de cara a esta dirección</span></div>`;
   } else { dbEl.style.display='none'; }
 }
 
@@ -1910,8 +1910,8 @@ function renderDetalle(){
         <div class="dir-rec-content">
           <div class="dir-rec-icon">${fd.icon}</div>
           <div>
-            <div style="font-size:13px;font-weight:700;color:var(--brown);font-family:sans-serif">${fd.dir}</div>
-            <div style="font-size:11px;color:var(--txt-s);margin-top:2px;font-family:sans-serif">${fd.tip}</div>
+            <div style="font-size:13px;font-weight:700;color:var(--brown);font-family:sans-serif">Mirar hacia ${fd.dir}</div>
+            <div style="font-size:11px;color:var(--txt-s);margin-top:2px;font-family:sans-serif">${fd.tip} · 8 Mansiones: de cara a esta dirección</div>
           </div>
         </div>
       </div>
