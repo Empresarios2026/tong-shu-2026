@@ -2060,13 +2060,18 @@ function renderHistorial(){
   `;
 }
 
+function calLabel(mm){ const a=(mesDataP(getP(),mm).alerta||'').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g,'').trim(); return a?a.charAt(0)+a.slice(1).toLowerCase():'—'; }
+function calColor(mm){ const a=(mesDataP(getP(),mm).alerta||'').toUpperCase();
+  if(/EXCELENTE|BUENO|FAVORABLE|SÓLIDO|SOLIDO/.test(a)) return '#2E7D32';
+  if(/DIF|EXIGENTE|EVIT|PRECAU/.test(a)) return '#C62828';
+  return '#777'; }
 function renderMapa(){
   document.getElementById('mapa-grid').innerHTML=MESES.map(m=>{
     let opt=0,wd=0;
     for(let d=1;d<=m.d;d++){const a=analyzeDay(m.y,m.m,d);if(['triple','exce'].includes(a.rating))opt++;if(a.isW&&a.rating!=='evit')wd++;}
     const active=state.mes===m.m;
     return `<div class="mapa-item" style="border-color:${active?m.color:''};background:${active?m.color+'15':'var(--cream)'}" onclick="selMes(${m.m})">
-      <div class="mapa-mes" style="color:${m.color}">${m.n}</div>
+      <div class="mapa-mes" style="color:${m.color}">${m.n} <span style="font-size:10px;font-weight:700;color:${calColor(m.m)}">(${calLabel(m.m)})</span></div>
       <div class="mapa-cal">${m.calMes}</div>
       ${m.alerta?`<div class="mapa-alerta" style="color:${m.color}">${m.alerta}</div>`:''}
       <div class="mapa-opt">★★ ${opt} días</div>
