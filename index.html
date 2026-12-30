@@ -2079,6 +2079,13 @@ function renderMapa(){
   }).join('');
 }
 
+function lpEs(p){
+  const txt=p.luckyPillar||''; const s=STEMS_C.indexOf(txt[0]), b=RAMA_C.indexOf(txt[1]);
+  if(s<0||b<0) return txt;
+  const fin=(txt.match(/~\s*(\d{4})/)||[])[1];
+  const fav=p.FAV_ELEM&&p.FAV_ELEM.has?(p.FAV_ELEM.has(s)?' · favorable':(p.DESFAV_ELEM&&p.DESFAV_ELEM.has(s)?' · exigente':'')):'';
+  return `${txt.slice(0,2)} ${STEMS_ES[s].split(' ')[0]}-${RAMA_ES[b]}${fin?' (hasta ~'+fin+')':''}${fav}`;
+}
 function renderSelector(){
   const sel=document.getElementById('persona-selector');
   if(!sel) return;
@@ -2113,7 +2120,8 @@ function renderPerfil(){
       </div>
       <div class="perfil-item">
         <div class="perfil-lbl">Pilar de Suerte actual</div>
-        <div class="perfil-val">${p.luckyPillar}</div>
+        <div class="perfil-val">${lpEs(p)}</div>
+        <div style="font-size:10px;opacity:.7;font-family:sans-serif;margin-top:2px">Etapa de 10 años que marca la energía de fondo de tu vida</div>
       </div>
       <div class="perfil-item">
         <div class="perfil-lbl">Número Gua</div>
